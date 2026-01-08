@@ -1,0 +1,41 @@
+# Compiled class files
+karate-config-*.js
+# Karate
+
+Thumbs.db
+.DS_Store
+# OS
+
+.vscode/
+# VS Code
+
+bin/
+.settings/
+.project
+.classpath
+# Eclipse
+
+out/
+*.ipr
+*.iml
+*.iws
+.idea/
+# IntelliJ IDEA
+
+.mvn/wrapper/maven-wrapper.jar
+.mvn/timing.properties
+buildNumber.properties
+dependency-reduced-pom.xml
+release.properties
+pom.xml.next
+pom.xml.versionsBackup
+pom.xml.releaseBackup
+pom.xml.tag
+target/
+# Maven
+
+*.log
+# Log files
+
+*.class
+

@@ -1,0 +1,31 @@
+[
+  {
+    "id": 12345,
+    "name": "Max",
+    "status": "available",
+    "updatedName": "Max Actualizado",
+    "updatedStatus": "sold"
+  },
+  {
+    "id": 12346,
+    "name": "Luna",
+    "status": "available",
+    "updatedName": "Luna Actualizada",
+    "updatedStatus": "sold"
+  },
+  {
+    "id": 12347,
+    "name": "Rocky",
+    "status": "available",
+    "updatedName": "Rocky Actualizado",
+    "updatedStatus": "sold"
+  },
+  {
+    "id": 12348,
+    "name": "Toby",
+    "status": "available",
+    "updatedName": "Toby Actualizado",
+    "updatedStatus": "sold"
+  }
+]
+

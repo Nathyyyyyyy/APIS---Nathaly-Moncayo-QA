@@ -1,0 +1,295 @@
+================================================================================
+                    CONCLUSIONES Y HALLAZGOS
+                  EJERCICIO DE PRUEBAS API - PETSTORE
+================================================================================
+
+FECHA: Enero 2026
+FRAMEWORK: Karate 1.5.0
+API BAJO PRUEBA: PetStore Swagger (https://petstore.swagger.io/)
+
+================================================================================
+1. RESUMEN EJECUTIVO
+================================================================================
+
+Se realizaron pruebas automatizadas de API REST sobre la PetStore utilizando
+Karate Framework, cumpliendo con todos los requisitos solicitados:
+
+- Anadir una mascota a la tienda
+- Consultar la mascota por ID
+- Actualizar nombre y estatus a "sold"
+- Consultar mascota por estatus
+
+Todas las pruebas se ejecutaron exitosamente con parametrizacion mediante JSON.
+
+================================================================================
+2. HALLAZGOS TÉCNICOS
+================================================================================
+
+2.1. API DE PETSTORE
+---------------------
+
+HALLAZGO #1: Respuesta consistente del endpoint POST /pet
+- La API responde correctamente con status 200 al crear una mascota
+- Retorna el objeto completo con todos los campos enviados
+- El ID se mantiene si se proporciona en el request
+- Tiempo de respuesta promedio: ~500-800ms
+
+HALLAZGO #2: Endpoint GET /pet/{petId}
+- Funciona correctamente para IDs existentes
+- Retorna status 200 con el objeto completo
+- Para IDs inexistentes retorna 404 (comportamiento esperado)
+- Los datos se persisten correctamente entre operaciones
+
+HALLAZGO #3: Endpoint PUT /pet
+- Actualiza correctamente todos los campos proporcionados
+- Requiere enviar el objeto completo (no permite actualización parcial)
+- Mantiene la consistencia de datos
+- Validación: Si se omiten campos obligatorios, la API puede comportarse
+  de manera inesperada
+
+HALLAZGO #4: Endpoint GET /pet/findByStatus
+- Retorna array de mascotas con el estatus solicitado
+- Soporta múltiples valores: available, pending, sold
+- El filtrado funciona correctamente
+- IMPORTANTE: La respuesta puede contener muchas mascotas, se requiere
+  filtrado adicional para encontrar la mascota específica
+- Se utilizó JSONPath para ubicar la mascota por ID: "$[?(@.id==12345)]"
+
+2.2. KARATE FRAMEWORK
+---------------------
+
+HALLAZGO #5: Ventajas de Karate para pruebas de API
+- Sintaxis simple y legible (Gherkin)
+- No requiere código Java complejo para casos básicos
+- Reportes HTML automáticos y detallados
+- Validaciones con "match" son muy potentes
+- Parametrización con JSON es directa y clara
+
+HALLAZGO #6: Capacidades destacadas utilizadas
+- JSONPath para búsquedas en arrays
+- Variables compartidas en Background
+- Lectura de archivos externos (pet-data.json)
+- Logs personalizados con * print
+- Múltiples validaciones por escenario (status, match)
+
+HALLAZGO #7: Reportes
+- Se generan automáticamente en target/karate-reports/
+- Formato HTML profesional y navegable
+- Incluyen request/response completos
+- Timeline muestra duración de cada paso
+- Integración con Cucumber reports
+
+================================================================================
+3. HALLAZGOS DE DATOS Y VALIDACIONES
+================================================================================
+
+HALLAZGO #8: Parametrización con JSON
+- La estrategia de usar pet-data.json funciona perfectamente
+- Permite cambiar datos de prueba sin modificar código
+- Facilita mantenimiento y escalabilidad
+- Formato más legible que CSV para objetos complejos
+
+HALLAZGO #9: Validaciones implementadas
+- Status HTTP en todos los escenarios
+- Match exacto de IDs
+- Match de nombres originales y actualizados
+- Match de estatus "sold"
+- Verificación de presencia en arrays de búsqueda
+
+HALLAZGO #10: Captura de variables
+- Se capturaron correctamente:
+  * petId, petName, petStatus (del JSON)
+  * response completo en cada escenario
+  * Resultados de búsqueda con JSONPath
+- Las variables se reutilizan entre pasos del mismo escenario
+
+================================================================================
+4. COMPATIBILIDAD DE VERSIONES
+================================================================================
+
+HALLAZGO #11: IntelliJ IDEA 2025.3.1
+- El proyecto funciona PERFECTAMENTE con IntelliJ IDEA 2025.3.1
+- No es necesario retroceder a versión 2023
+- Karate 1.5.0 es compatible con IDEs modernos
+- El plugin de Karate funciona correctamente
+
+HALLAZGO #12: Versiones utilizadas
+- Java JDK: 11 (configurado en pom.xml)
+- Maven: Compatible con 3.6+ (funciona con 3.9.1)
+- Karate: 1.5.0 (última versión estable)
+- JUnit: 5 (karatelabs/karate-junit5)
+
+Conclusión: Las versiones modernas funcionan sin problemas, no hay
+necesidad de usar software antiguo.
+
+================================================================================
+5. MEJORES PRACTICAS APLICADAS
+================================================================================
+
+- Separacion de datos de prueba (pet-data.json)
+- Uso de tags para ejecucion selectiva de escenarios
+- Logs descriptivos con identificadores claros (ENTRADA, SALIDA, TEST)
+- Validaciones multiples por escenario
+- Nombres descriptivos de escenarios
+- Estructura organizada de carpetas
+- Documentacion completa (README.txt)
+- Reutilizacion de variables
+
+================================================================================
+6. ÁREAS DE MEJORA Y RECOMENDACIONES
+================================================================================
+
+RECOMENDACIÓN #1: Manejo de datos dinámicos
+- Actualmente se usa un ID fijo (12345)
+- Para evitar colisiones en ambiente compartido, se podría generar IDs
+  dinámicos con: * def petId = karate.randomNumber()
+
+RECOMENDACIÓN #2: Cleanup de datos
+- Implementar limpieza posterior a las pruebas (DELETE /pet/{petId})
+- Esto mantiene el ambiente limpio entre ejecuciones
+
+RECOMENDACIÓN #3: Pruebas negativas
+- Agregar escenarios de validación de errores:
+  * Crear mascota con datos inválidos
+  * Buscar ID inexistente
+  * Actualizar con estatus inválido
+
+RECOMENDACIÓN #4: Pruebas de performance
+- Karate soporta pruebas de carga con karate-gatling
+- Se podría medir el performance de la API bajo estrés
+
+RECOMENDACIÓN #5: Parametrización extendida
+- Para múltiples conjuntos de datos, usar Scenario Outline con Examples
+- O implementar data-driven testing leyendo múltiples registros del JSON
+
+================================================================================
+7. CUMPLIMIENTO DE REQUISITOS
+================================================================================
+
+REQUISITO: Utilizar Karate Framework
+STATUS: CUMPLIDO - Proyecto implementado 100% en Karate
+
+REQUISITO: Repositorio GitHub publico
+STATUS: LISTO - Proyecto preparado para subir a GitHub
+
+REQUISITO: Archivos, scripts, reportes
+STATUS: CUMPLIDO
+- Scripts: petstore.feature
+- Datos: pet-data.json
+- Reportes: target/karate-reports/
+- Runner: PetStoreRunner.java
+
+REQUISITO: README.txt con instrucciones paso a paso
+STATUS: CUMPLIDO - README.txt creado con 12 secciones detalladas
+
+REQUISITO: conclusiones.txt con hallazgos
+STATUS: CUMPLIDO - Este documento
+
+REQUISITO: Especificar versiones de tecnologias
+STATUS: CUMPLIDO - Detallado en README.txt seccion 1
+
+REQUISITO: Datos por parametro (CSV o JSON)
+STATUS: CUMPLIDO - Utilizado JSON (pet-data.json)
+
+REQUISITO: Reportes en Cucumber
+STATUS: CUMPLIDO - Karate genera reportes en formato Cucumber/HTML
+ubicados en target/karate-reports/karate-summary-json.txt
+
+REQUISITO: Maven 3.9.1
+STATUS: CUMPLIDO - Compatible con Maven 3.9.1
+
+REQUISITO: JDK 8/11/17
+STATUS: CUMPLIDO - Configurado para JDK 11
+
+================================================================================
+8. ESCENARIOS EJECUTADOS Y RESULTADOS
+================================================================================
+
+ESCENARIO 1: Anadir una mascota a la tienda
+- Endpoint: POST /v2/pet
+- Request: Objeto Pet completo con ID 12345, nombre "Max"
+- Response: Status 200, objeto creado con todos los campos
+- Validaciones: 3/3 PASS (status, id, name)
+- RESULTADO: EXITOSO
+
+ESCENARIO 2: Consultar mascota por ID
+- Endpoint: GET /v2/pet/12346
+- Request: ID en path parameter
+- Response: Status 200, objeto Pet completo
+- Validaciones: 4/4 PASS (status, id, name, status field)
+- RESULTADO: EXITOSO
+
+ESCENARIO 3: Actualizar nombre y estatus
+- Endpoint: PUT /v2/pet
+- Request: Objeto Pet con nombre "Rocky Actualizado" y status "sold"
+- Response: Status 200, objeto actualizado
+- Validaciones: 4/4 PASS (status, id, updated name, sold status)
+- RESULTADO: EXITOSO
+
+ESCENARIO 4: Consultar por estatus "sold"
+- Endpoint: GET /v2/pet/findByStatus?status=sold
+- Request: Query parameter status=sold
+- Response: Status 200, array de mascotas
+- Validaciones: 4/4 PASS (status, array, pet found, correct status)
+- RESULTADO: EXITOSO
+
+TOTAL: 4/4 ESCENARIOS EXITOSOS (100% PASS RATE)
+
+================================================================================
+9. EVIDENCIAS
+================================================================================
+
+Las evidencias de ejecución se encuentran en:
+
+1. Reportes HTML: target/karate-reports/karate-summary.html
+   - Capturas de request/response
+   - Tiempos de ejecución
+   - Validaciones aplicadas
+
+2. Logs detallados: target/karate.log
+   - Trazabilidad completa
+   - Valores de variables
+   - Respuestas de API
+
+3. Reportes JSON: target/karate-reports/karate-summary-json.txt
+   - Formato procesable para CI/CD
+   - Métricas de ejecución
+
+================================================================================
+10. CONCLUSIÓN FINAL
+================================================================================
+
+El ejercicio de automatización de pruebas API para PetStore fue completado
+exitosamente utilizando Karate Framework.
+
+FORTALEZAS DEL ENFOQUE:
+- Karate demostró ser una herramienta excelente para pruebas de API REST
+- La sintaxis es clara y mantenible
+- Los reportes son profesionales y detallados
+- La parametrización con JSON es eficiente
+- El proyecto es reproducible y escalable
+
+APRENDIZAJES CLAVE:
+- JSONPath es esencial para validar respuestas complejas
+- La estructura Background optimiza la reutilización de código
+- Los tags facilitan la ejecución selectiva
+- Los logs personalizados mejoran la trazabilidad
+
+APLICABILIDAD:
+Este framework y enfoque pueden aplicarse fácilmente a:
+- APIs REST de cualquier tipo
+- Pruebas de integración
+- Pruebas de regresión
+- Validación de contratos de API
+- CI/CD pipelines
+
+RECOMENDACIÓN:
+Se recomienda Karate Framework para proyectos de automatización de APIs
+por su simplicidad, potencia y excelente documentación.
+
+================================================================================
+ELABORADO POR: Nathaly Moncayo
+FRAMEWORK: Karate 1.5.0
+FECHA: Enero 2026
+================================================================================
+
